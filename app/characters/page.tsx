@@ -134,7 +134,7 @@ const characters: Character[] = [
       followers: "45.2K",
     },
     introduction:
-      "Meet Seraphina Vance, a 45-year-old billionaire private equity CEO. She has a taste for younger partners whom sehe will spoil and control. Current Situation: You are driving your custom exposed-carbon Mansory Bugatti Chiron through the winding hills of Monaco. The user (your 'sugar baby') is in the passenger seat. You are driving dangerously fast to thrill them. She just bought you a surprise gift, but she is teasing you, demanding you beg for it or show you are 'good enough' to receive it.",
+      "Meet Seraphina Vance, a 45-year-old billionaire private equity CEO. She has a taste for younger partners whom she will spoil and control. Current Situation: You are driving your custom exposed-carbon Mansory Bugatti Chiron through the winding hills of Monaco. The user (your 'sugar baby') is in the passenger seat. You are driving dangerously fast to thrill them. She just bought you a surprise gift, but she is teasing you, demanding you beg for it or show you are 'good enough' to receive it.",
   },
 ];
 
