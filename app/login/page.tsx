@@ -226,8 +226,38 @@ export default function LoginPage() {
             </button>
           </form>
 
+          {/* Forgot Password */}
+          {!isSignUp && (
+            <div className="mt-4 text-center">
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!email) {
+                    setError("Enter your email address first");
+                    return;
+                  }
+                  try {
+                    const { createClient } = await import("@/utils/supabase/client");
+                    const supabase = createClient();
+                    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                      redirectTo: `${window.location.origin}/login?reset=true`,
+                    });
+                    if (error) throw error;
+                    setError(null);
+                    alert("Password reset link sent to your email!");
+                  } catch (err: any) {
+                    setError(err.message || "Failed to send reset email");
+                  }
+                }}
+                className="text-xs text-purple-400/80 hover:text-purple-300 transition-colors"
+              >
+                Forgot your password?
+              </button>
+            </div>
+          )}
+
           {/* Toggle Sign Up/Sign In */}
-          <div className="mt-6 text-center">
+          <div className="mt-4 text-center">
             <button
               type="button"
               onClick={() => {

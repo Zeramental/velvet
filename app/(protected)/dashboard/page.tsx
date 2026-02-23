@@ -2,13 +2,16 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Lock, ArrowRight, Sparkles } from "lucide-react";
+import { Lock, ArrowRight, Sparkles, Flame, Gem } from "lucide-react";
 import { getAllChats } from "@/app/lib/storage";
 import { loadProfileFromDB } from "@/app/lib/db-storage";
 import { getUserSubscription, canAccessGallery } from "@/app/lib/subscription";
 import { HeroBanner } from "@/app/components/hero-banner";
 import { getRecommendedCharacters, type CharacterStyle } from "@/app/lib/characters";
 import { FirstMatchModal } from "@/app/components/first-match-modal";
+import { DailyRewardModal } from "@/app/components/daily-reward-modal";
+import { StreakBadge } from "@/app/components/streak-badge";
+import { useSubscription } from "@/app/hooks/use-subscription";
 
 // Calculate intimacy level from message count
 const calculateIntimacyLevel = (count: number): number => {
@@ -43,6 +46,8 @@ export default function Dashboard() {
   const [subscription, setSubscription] = useState(() => getUserSubscription());
   const [preferredStyle, setPreferredStyle] = useState<CharacterStyle | null>(null);
   const [showFirstMatchModal, setShowFirstMatchModal] = useState(false);
+  const [showDailyReward, setShowDailyReward] = useState(false);
+  const { claimDailyReward, subscription: serverSub, refresh: refreshSub } = useSubscription();
 
   useEffect(() => {
     const loadChats = async () => {
@@ -66,6 +71,8 @@ export default function Dashboard() {
       setRecentChats(recent);
     };
     loadChats();
+    // Show daily reward modal on dashboard load
+    setShowDailyReward(true);
   }, []);
 
   useEffect(() => {
@@ -112,10 +119,26 @@ export default function Dashboard() {
 
   return (
     <div className="flex h-full flex-col gap-6">
+      {/* Daily Reward Modal */}
+      {showDailyReward && (
+        <DailyRewardModal
+          onClaim={claimDailyReward}
+          onClose={() => setShowDailyReward(false)}
+        />
+      )}
+
       <header className="space-y-1.5">
-        <p className="text-[0.7rem] uppercase tracking-[0.18em] text-white/50">
-          Today on Velvet
-        </p>
+        <div className="flex items-center justify-between">
+          <p className="text-[0.7rem] uppercase tracking-[0.18em] text-white/50">
+            Today on Velvet
+          </p>
+          <div className="flex items-center gap-3">
+            <StreakBadge streak={serverSub.dailyLoginStreak} />
+            <span className="flex items-center gap-1 text-xs text-purple-300">
+              <Gem className="h-3 w-3" /> {serverSub.gemBalance}
+            </span>
+          </div>
+        </div>
         <h1 className="text-2xl font-semibold text-white">
           Come back to where you left off.
         </h1>
