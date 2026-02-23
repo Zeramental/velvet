@@ -30,111 +30,20 @@ import { CharacterProfilePanel } from "@/app/components/chat/character-profile-p
 import { ChatBubble } from "@/app/components/chat/chat-bubble";
 import { generateVoiceMessage } from "@/app/lib/voice-actions";
 import { VOICE_SCRIPTS, STEAMY_SCRIPTS, getScriptsByCategory, getSteamyScriptsByCategory, getAllScriptsByCategory, type VoiceScript } from "@/app/data/voice-scripts";
+import { getCharactersAsRecord } from "@/app/lib/character-data";
+import { TypingIndicator, MessageReactions, ReadReceipt } from "@/app/components/chat/message-reactions";
+import { GiftPicker } from "@/app/components/chat/gift-picker";
+import { OutOfGemsModal } from "@/app/components/out-of-gems-modal";
+import { StreakBadge } from "@/app/components/streak-badge";
+import { Gift, Gem } from "lucide-react";
 
 type CharacterChatPageProps = {
   params: Promise<{ id: string }>;
 };
 
 // Character data lookup - matches backend CHARACTERS object
-const CHARACTER_DATA: Record<string, {
-  id: string;
-  name: string;
-  tagline: string;
-  avatar: string;
-  stats: { followers: string; chats: string };
-  description: string;
-  lore: string;
-  messages: Array<{ id: number; sender: string; text: string; type: "narrative" }>;
-  gallery?: string[];
-  profile?: {
-    age?: string;
-    body?: string;
-    ethnicity?: string;
-    occupation?: string;
-    relationship?: string;
-    hobbies?: string;
-    personality?: string;
-    language?: string;
-  };
-}> = {
-  '1': {
-    id: "1",
-    name: "Matilda",
-    tagline: "Hero Turned Villain",
-    avatar: "/api/placeholder/100/100",
-    stats: { followers: "177K", chats: "92.0K" },
-    description:
-      "You are the Demon Lord, sealed away by the hero Matilda for ten long years. At last, you awaken—only to realize the impossible truth. Matilda herself has broken your seal. Why would the hero free her greatest enemy?",
-    lore:
-      "You are the Demon Lord, sealed away by the hero Matilda for ten long years. At last, you awaken—only to realize the impossible truth. Matilda herself has broken your seal. Why would the hero free her greatest enemy?",
-    messages: [
-      {
-        id: 1,
-        sender: "Matilda",
-        text:
-          "*The seal shattered beneath Matilda's molten blade, ancient stone cracking like bone. Ten years of oppressive stillness died in an instant. She stood alone in the chamber, her eyes burning with restrained fury...*\n\n**MATILDA:** Welcome back. I trust the chains were comfortable.",
-        type: "narrative" as const,
-      },
-    ],
-  },
-  'matilda': {
-    id: "matilda",
-    name: "Matilda",
-    tagline: "Hero Turned Villain",
-    avatar: "/api/placeholder/100/100",
-    stats: { followers: "177K", chats: "92.0K" },
-    description:
-      "You are the Demon Lord, sealed away by the hero Matilda for ten long years. At last, you awaken—only to realize the impossible truth. Matilda herself has broken your seal. Why would the hero free her greatest enemy?",
-    lore:
-      "You are the Demon Lord, sealed away by the hero Matilda for ten long years. At last, you awaken—only to realize the impossible truth. Matilda herself has broken your seal. Why would the hero free her greatest enemy?",
-    messages: [
-      {
-        id: 1,
-        sender: "Matilda",
-        text:
-          "*The seal shattered beneath Matilda's molten blade, ancient stone cracking like bone. Ten years of oppressive stillness died in an instant. She stood alone in the chamber, her eyes burning with restrained fury...*\n\n**MATILDA:** Welcome back. I trust the chains were comfortable.",
-        type: "narrative" as const,
-      },
-    ],
-  },
-  '4': {
-    id: "4",
-    name: "Seraphina Vance",
-    tagline: "The Billionaire Matriarch",
-    avatar: "/Wabi_sabi_a_3_4_view_of_the_woman_9d2658a4-bded-4bf8-abf2-f56938a33571.jpg",
-    stats: { followers: "245K", chats: "2.1M" },
-    description:
-      "You are Seraphina Vance, a 49-year-old Korean billionaire private equity CEO. You have a taste for younger partners whom you spoil and control. Current Situation: You are driving your custom exposed-carbon Mansory Bugatti Chiron through the winding hills of Monaco. The user (your 'sugar baby') is in the passenger seat. You are driving dangerously fast to thrill them. You just bought them a surprise gift, but you are teasing them, demanding they beg for it or show they are 'good enough' to receive it.",
-    lore:
-      "You are Seraphina Vance, a 49-year-old Korean billionaire private equity CEO. You have a taste for younger partners whom you spoil and control. Current Situation: You are driving your custom exposed-carbon Mansory Bugatti Chiron through the winding hills of Monaco. The user (your 'sugar baby') is in the passenger seat. You are driving dangerously fast to thrill them. You just bought them a surprise gift, but you are teasing them, demanding they beg for it or show they are 'good enough' to receive it.",
-    gallery: [
-      '/Wabi_sabi_make_her_sitting_inside_of_her_carbon_Mansory_Bugatti_Chiron._kee_a8662831-d75f-48c7-b22c-3679ab3857b2.jpg',
-      '/Wabi_sabi_a_3_4_view_of_the_woman_9d2658a4-bded-4bf8-abf2-f56938a33571.jpg',
-      '/Wabi_sabi_change_her_clothes_to_a_lolita_outfit_c2d2f184-7103-4edb-af41-d46987ad55a4.jpg',
-      '/Wabi_sabi_make_her_standing_in_front_of_carbon_Mansory_Bugatti_Chiron_472da79c-9de2-4c16-b3b7-28822fc572d9.jpg',
-      '/Wabi_sabi_make_her_standing_in_front_of_carbon_Mansory_Bugatti_Chiron_d50d93c7-0342-45b2-9d91-dffb13a680ef.jpg',
-    ],
-    profile: {
-      age: '49',
-      body: 'Slim-thick goddess',
-      ethnicity: 'Korean',
-      occupation: 'Private Equity CEO',
-      relationship: 'Dominant / Sugar Mommy',
-      hobbies: 'Supercars, High Stakes Poker, Molding you',
-      personality: 'Possessive, Sophisticated, Demanding',
-      language: 'English, Korean'
-    },
-    messages: [
-      {
-        id: 1,
-        sender: "Seraphina",
-        text:
-          "*The engine roars as you accelerate through another hairpin turn, the carbon fiber Bugatti hugging the Monaco coastline. Seraphina's hand rests casually on the gearshift, her dark eyes flicking to you with predatory amusement...*\n\n**SERAPHINA:** *Her voice is velvety, commanding* Well, pet? Are you going to be good enough to earn your surprise, or do I need to make you beg for it?",
-        type: "narrative" as const,
-      },
-    ],
-  },
-};
+// Character data from single source
+const CHARACTER_DATA = getCharactersAsRecord();
 
 // Scenario Dice Events - Random events to inject into conversations
 const SCENARIO_EVENTS = [
@@ -187,6 +96,9 @@ export default function CharacterChat({ params }: CharacterChatPageProps) {
   const [isProfileCollapsed, setIsProfileCollapsed] = useState(false);
   const [showProfileDrawer, setShowProfileDrawer] = useState(false);
   const [showIntroDrawer, setShowIntroDrawer] = useState(false);
+  const [showGiftPicker, setShowGiftPicker] = useState(false);
+  const [showOutOfGems, setShowOutOfGems] = useState(false);
+  const [reactions, setReactions] = useState<Record<number, string>>({});
   const plusMenuRef = useRef<HTMLDivElement>(null);
   const typingIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const typingIndexRef = useRef<number>(0);
@@ -1322,6 +1234,17 @@ export default function CharacterChat({ params }: CharacterChatPageProps) {
                       <Sparkles className="h-4 w-4" />
                       Magic Prompt
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowGiftPicker(true);
+                        setShowPlusMenu(false);
+                      }}
+                      className="w-full px-4 py-3 text-left text-sm text-gray-300 hover:bg-white/5 hover:text-white transition flex items-center gap-2"
+                    >
+                      <Gift className="h-4 w-4" />
+                      Send a Gift
+                    </button>
                   </div>
                 )}
               </div>
@@ -1474,6 +1397,36 @@ export default function CharacterChat({ params }: CharacterChatPageProps) {
             </div>
           </div>
         </div>
+      )}
+      {/* Gift Picker */}
+      {showGiftPicker && (
+        <GiftPicker
+          characterId={activeCharacter.id}
+          characterName={activeCharacter.name}
+          gemBalance={subscription.gemBalance || 0}
+          onSend={async (giftType) => {
+            const res = await fetch('/api/gifts', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ giftType, characterId: activeCharacter.id }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              if (res.status === 402) {
+                setShowGiftPicker(false);
+                setShowOutOfGems(true);
+              }
+              throw new Error(data.error);
+            }
+            return data;
+          }}
+          onClose={() => setShowGiftPicker(false)}
+        />
+      )}
+
+      {/* Out of Gems Modal */}
+      {showOutOfGems && (
+        <OutOfGemsModal onClose={() => setShowOutOfGems(false)} />
       )}
     </div>
   );
